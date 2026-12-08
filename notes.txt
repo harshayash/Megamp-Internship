@@ -1,0 +1,42 @@
+MEGAMP INTERNSHIP - BATTERY WARRANTY CLAIMS DASHBOARD
+======================================================
+
+Files
+-----
+index.html  - Single-page dashboard with 15 fictional warranty claims.
+proposal.pdf - One-page suggested backend architecture proposal.
+notes.txt   - This file.
+
+Implemented
+-----------
+1. Fifteen fictional sample claims are stored in the page's JavaScript.
+2. Summary cards show total claims and counts by status.
+3. The claims table displays claim number, serial number, model, city, date and status.
+4. Search works on claim number and serial number.
+5. Status dropdown filters the claims table.
+6. New claims can move to Inspection.
+7. Inspection claims can be Approved or Rejected.
+8. Approved and Rejected are final states.
+9. Summary cards and table refresh immediately after a status change.
+10. Browser localStorage retains changes in the same browser.
+
+Limitations
+-----------
+- This is a front-end demonstration. It does not connect to a live backend or database.
+- Sample records are fictional.
+- localStorage is browser/device-specific and is not a secure shared database.
+- There is no real login, role enforcement, audit service or server-side validation.
+
+What could be added with more time
+---------------------------------
+- Build a REST API and connect the dashboard to a persistent database.
+- Add secure authentication and role-based access control.
+- Record claim status history with user, timestamp and reason.
+- Add claim details, attachments, notifications and export to CSV.
+- Add server-side validation, automated tests, monitoring and backups.
+
+AI tools used
+-------------
+Disclose the tools actually used while preparing/adapting this submission.
+Example: OpenAI ChatGPT was used for guidance, code drafting and documentation.
+Review, test, understand and be prepared to explain every part of the submitted code.

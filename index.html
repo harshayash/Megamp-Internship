@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Megamp battery warranty claims management dashboard" />
+  <title>Megamp | Warranty Claims Dashboard</title>
+  <style>
+    :root {
+      --navy:#14243d; --navy-2:#203653; --orange:#f28c28; --bg:#f4f6fa;
+      --white:#fff; --text:#1d2939; --muted:#667085; --line:#e4e8ef;
+      --green:#16845b; --red:#c43d4b; --blue:#2867b2; --shadow:0 5px 18px rgba(20,36,61,.06);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--text); }
+    .topbar { background:var(--navy); color:white; padding:18px 5.5%; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.5px; font-size:20px; }
+    .brand-mark { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:var(--orange); color:var(--navy); font-weight:900; }
+    .top-note { color:#c8d2df; font-size:13px; }
+    main { max-width:1400px; margin:0 auto; padding:34px 5.5% 54px; }
+    .heading { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:26px; }
+    .eyebrow { color:var(--orange); text-transform:uppercase; letter-spacing:1.6px; font-size:11px; font-weight:800; margin-bottom:8px; }
+    h1 { margin:0; color:var(--navy); font-size:clamp(25px,3vw,34px); letter-spacing:-.7px; }
+    .subtitle { color:var(--muted); margin:8px 0 0; font-size:14px; }
+    .date-chip { background:white; border:1px solid var(--line); padding:10px 14px; border-radius:10px; color:var(--muted); font-size:13px; white-space:nowrap; }
+    .cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin-bottom:25px; }
+    .card { background:white; border:1px solid var(--line); border-radius:13px; padding:18px; box-shadow:var(--shadow); min-height:112px; }
+    .card-label { color:var(--muted); font-size:12px; font-weight:650; }
+    .card-value { color:var(--navy); font-size:30px; font-weight:800; margin-top:12px; }
+    .card.total { border-top:3px solid var(--navy); }
+    .card.new { border-top:3px solid #8b9aad; }
+    .card.inspect { border-top:3px solid var(--blue); }
+    .card.approved { border-top:3px solid var(--green); }
+    .card.rejected { border-top:3px solid var(--red); }
+    .panel { background:white; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; padding:20px 22px; border-bottom:1px solid var(--line); gap:15px; }
+    h2 { margin:0; color:var(--navy); font-size:17px; }
+    .panel-sub { color:var(--muted); font-size:12px; margin-top:5px; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; }
+    input, select { font:inherit; border:1px solid #d5dce6; border-radius:8px; padding:10px 12px; background:white; color:var(--text); outline:none; }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(40,103,178,.1); }
+    input { min-width:230px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:850px; }
+    th { background:#f8f9fb; color:#526176; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.65px; padding:14px 18px; font-weight:750; }
+    td { padding:15px 18px; border-top:1px solid #edf0f4; font-size:13px; }
+    tbody tr:hover { background:#fbfcfe; }
+    .claim-id { font-weight:750; color:var(--navy); }
+    .serial { color:#526176; font-family:Consolas,monospace; font-size:12px; }
+    .status { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:30px; font-size:11px; font-weight:750; }
+    .status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .s-New { color:#667085; background:#eef1f5; }
+    .s-Inspection { color:var(--blue); background:#eaf2fc; }
+    .s-Approved { color:var(--green); background:#e8f6ef; }
+    .s-Rejected { color:var(--red); background:#fcecef; }
+    .action { border:0; background:var(--navy); color:white; border-radius:7px; padding:8px 11px; font-weight:650; font-size:11px; cursor:pointer; }
+    .action:hover { background:var(--navy-2); }
+    .action:disabled { background:#e9edf2; color:#8b95a4; cursor:not-allowed; }
+    .empty { text-align:center; color:var(--muted); padding:35px; }
+    .table-foot { display:flex; justify-content:space-between; padding:14px 20px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+    .notice { margin-top:18px; padding:13px 15px; border-radius:9px; background:#fff7ed; color:#8a4b13; font-size:12px; line-height:1.5; }
+    footer { text-align:center; color:#8792a2; font-size:11px; padding:24px; }
+    @media(max-width:950px) { .cards { grid-template-columns:repeat(3,1fr); } .heading { align-items:flex-start; flex-direction:column; } }
+    @media(max-width:620px) { main { padding:25px 4% 40px; } .topbar { padding:15px 4%; } .top-note { display:none; } .cards { grid-template-columns:repeat(2,1fr); gap:9px; } .card { padding:14px; min-height:95px; } .card-value { font-size:25px; } .panel-head { align-items:flex-start; flex-direction:column; padding:17px; } .controls, input, select { width:100%; } .date-chip { white-space:normal; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><span>MEGAMP</span></div>
+    <div class="top-note">Warranty Operations · Claims Management</div>
+  </header>
+
+  <main>
+    <section class="heading">
+      <div>
+        <div class="eyebrow">Operations overview</div>
+        <h1>Battery Warranty Claims</h1>
+        <p class="subtitle">Track, review and update customer battery warranty claims.</p>
+      </div>
+      <div class="date-chip" id="todayLabel">Claims dashboard</div>
+    </section>
+
+    <section class="cards" aria-label="Claim summary">
+      <article class="card total"><div class="card-label">Total claims</div><div class="card-value" id="totalCount">0</div></article>
+      <article class="card new"><div class="card-label">New</div><div class="card-value" id="newCount">0</div></article>
+      <article class="card inspect"><div class="card-label">Inspection</div><div class="card-value" id="inspectionCount">0</div></article>
+      <article class="card approved"><div class="card-label">Approved</div><div class="card-value" id="approvedCount">0</div></article>
+      <article class="card rejected"><div class="card-label">Rejected</div><div class="card-value" id="rejectedCount">0</div></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Warranty claims register</h2><div class="panel-sub">Search claims and move them through the review workflow.</div></div>
+        <div class="controls">
+          <input id="searchInput" type="search" placeholder="Search claim number or serial..." aria-label="Search claim number or serial" />
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="All">All statuses</option>
+            <option value="New">New</option>
+            <option value="Inspection">Inspection</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Claim number</th><th>Serial number</th><th>Battery model</th><th>City</th><th>Date raised</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="claimsBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span id="resultCount">Showing 0 claims</span><span>Sample demonstration data</span></div>
+    </section>
+
+    <div class="notice"><strong>Workflow:</strong> New → Inspection → Approved or Rejected. Approved and Rejected are final statuses. This demonstration uses fictional sample data stored in this browser only; it does not connect to a live backend.</div>
+  </main>
+  <footer>© 2026 Megamp · Battery Warranty Claims Dashboard · Demonstration</footer>
+
+  <script>
+    // Fifteen fictional claims, as required by the technical task.
+    const initialClaims = [
+      {claimNo:"WC-1001",serial:"MB12-240518-0042",model:"MB-12V-100Ah",city:"Mysuru",date:"2026-11-28",status:"Inspection"},
+      {claimNo:"WC-1002",serial:"MB24-240520-0108",model:"MB-12V-150Ah",city:"Bengaluru",date:"2026-11-29",status:"New"},
+      {claimNo:"WC-1003",serial:"MB12-240522-0151",model:"MB-12V-100Ah",city:"Mangaluru",date:"2026-11-29",status:"Approved"},
+      {claimNo:"WC-1004",serial:"MB48-240525-0203",model:"MB-12V-200Ah",city:"Hubballi",date:"2026-11-30",status:"Inspection"},
+      {claimNo:"WC-1005",serial:"MB24-240527-0256",model:"MB-12V-150Ah",city:"Udupi",date:"2026-11-30",status:"Rejected"},
+      {claimNo:"WC-1006",serial:"MB12-240601-0314",model:"MB-12V-100Ah",city:"Tumakuru",date:"2026-12-01",status:"New"},
+      {claimNo:"WC-1007",serial:"MB48-240603-0368",model:"MB-12V-200Ah",city:"Belagavi",date:"2026-12-01",status:"Inspection"},
+      {claimNo:"WC-1008",serial:"MB24-240605-0421",model:"MB-12V-150Ah",city:"Shivamogga",date:"2026-12-02",status:"Approved"},
+      {claimNo:"WC-1009",serial:"MB12-240607-0475",model:"MB-12V-100Ah",city:"Davanagere",date:"2026-12-02",status:"New"},
+      {claimNo:"WC-1010",serial:"MB48-240610-0529",model:"MB-12V-200Ah",city:"Hassan",date:"2026-12-03",status:"Rejected"},
+      {claimNo:"WC-1011",serial:"MB24-240612-0582",model:"MB-12V-150Ah",city:"Chikkamagaluru",date:"2026-12-03",status:"Inspection"},
+      {claimNo:"WC-1012",serial:"MB12-240614-0636",model:"MB-12V-100Ah",city:"Mandya",date:"2026-12-04",status:"New"},
+      {claimNo:"WC-1013",serial:"MB48-240616-0690",model:"MB-12V-200Ah",city:"Ballari",date:"2026-12-04",status:"Approved"},
+      {claimNo:"WC-1014",serial:"MB24-240618-0744",model:"MB-12V-150Ah",city:"Kolar",date:"2026-12-05",status:"Inspection"},
+      {claimNo:"WC-1015",serial:"MB12-240620-0798",model:"MB-12V-100Ah",city:"Chitradurga",date:"2026-12-06",status:"New"}
+    ];
+
+    const STORAGE_KEY = "megampWarrantyClaims_v1";
+    let claims;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      claims = saved ? JSON.parse(saved) : initialClaims.map(c => ({...c}));
+      if (!Array.isArray(claims) || claims.length !== 15) throw new Error("Invalid saved data");
+    } catch {
+      claims = initialClaims.map(c => ({...c}));
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const claimsBody = document.getElementById("claimsBody");
+
+    function saveClaims() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(claims)); }
+      catch (error) { console.warn("Browser storage is unavailable.", error); }
+    }
+
+    function updateSummary() {
+      document.getElementById("totalCount").textContent = claims.length;
+      document.getElementById("newCount").textContent = claims.filter(c => c.status === "New").length;
+      document.getElementById("inspectionCount").textContent = claims.filter(c => c.status === "Inspection").length;
+      document.getElementById("approvedCount").textContent = claims.filter(c => c.status === "Approved").length;
+      document.getElementById("rejectedCount").textContent = claims.filter(c => c.status === "Rejected").length;
+    }
+
+    function nextAction(status) {
+      if (status === "New") return "Move to inspection";
+      if (status === "Inspection") return "Approve / reject";
+      return "Completed";
+    }
+
+    function renderClaims() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+      const filtered = claims.filter(claim => {
+        const matchesSearch = claim.claimNo.toLowerCase().includes(query) || claim.serial.toLowerCase().includes(query);
+        const matchesStatus = selectedStatus === "All" || claim.status === selectedStatus;
+        return matchesSearch && matchesStatus;
+      });
+
+      claimsBody.innerHTML = "";
+      if (filtered.length === 0) {
+        claimsBody.innerHTML = '<tr><td colspan="7" class="empty">No claims match your search.</td></tr>';
+      } else {
+        filtered.forEach(claim => {
+          const row = document.createElement("tr");
+          const statusClass = "s-" + claim.status;
+          let actionMarkup = "";
+          if (claim.status === "New") {
+            actionMarkup = `<button class="action" data-claim="${claim.claimNo}" data-next="Inspection">Move to inspection</button>`;
+          } else if (claim.status === "Inspection") {
+            actionMarkup = `<button class="action" data-claim="${claim.claimNo}" data-next="Approved">Approve</button> <button class="action" data-claim="${claim.claimNo}" data-next="Rejected">Reject</button>`;
+          } else {
+            actionMarkup = '<button class="action" disabled>Completed</button>';
+          }
+          row.innerHTML = `
+            <td><span class="claim-id">${claim.claimNo}</span></td>
+            <td><span class="serial">${claim.serial}</span></td>
+            <td>${claim.model}</td><td>${claim.city}</td><td>${claim.date}</td>
+            <td><span class="status ${statusClass}">${claim.status}</span></td>
+            <td>${actionMarkup}</td>`;
+          claimsBody.appendChild(row);
+        });
+      }
+      document.getElementById("resultCount").textContent = `Showing ${filtered.length} of ${claims.length} claims`;
+      updateSummary();
+    }
+
+    claimsBody.addEventListener("click", event => {
+      const button = event.target.closest("button[data-claim]");
+      if (!button) return;
+      const claim = claims.find(c => c.claimNo === button.dataset.claim);
+      if (!claim) return;
+      const next = button.dataset.next;
+      if (claim.status === "New" && next !== "Inspection") return;
+      if (claim.status === "Inspection" && !["Approved", "Rejected"].includes(next)) return;
+      claim.status = next;
+      saveClaims();
+      renderClaims();
+    });
+
+    searchInput.addEventListener("input", renderClaims);
+    statusFilter.addEventListener("change", renderClaims);
+    document.getElementById("todayLabel").textContent =
+      new Intl.DateTimeFormat("en-IN", {day:"2-digit", month:"short", year:"numeric"}).format(new Date());
+
+    renderClaims();
+  </script>
+</body>
+</html>
